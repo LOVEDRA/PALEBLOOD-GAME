@@ -32,7 +32,6 @@ for raw_glb in glob.glob(os.path.join(RAW_DIR, "*.glb")):
     max_z = max(v.z for v in bbox)
     height = max(max_z - min_z, 0.001)
 
-    # Normalize height to 2.0 meters and snap feet to Z = 0
     scale_factor = 2.0 / height
     obj.scale *= scale_factor
     bpy.ops.object.transform_apply(scale=True)

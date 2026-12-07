@@ -63,7 +63,7 @@ func _physics_process(delta: float) -> void:
 
 func _buffer_action(action_name: String) -> void:
 	input_buffer = action_name
-	buffer_timer = 0.12 # 120ms Input Buffer
+	buffer_timer = 0.12
 
 func _consume_buffer() -> void:
 	if input_buffer == "":

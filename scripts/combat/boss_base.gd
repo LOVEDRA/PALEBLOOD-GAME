@@ -7,7 +7,7 @@ extends CharacterBody3D
 
 var hp: float = 600.0
 var posture: float = 0.0
-var state: String = "CHASE" # CHASE, WINDUP, ACTIVE, RECOVERY, STAGGERED
+var state: String = "CHASE"
 var state_timer: float = 0.0
 var in_parry_window: bool = false
 
@@ -56,7 +56,6 @@ func _physics_process(delta: float) -> void:
 			state = "ACTIVE"
 			in_parry_window = false
 			state_timer = 0.2
-			# Zero contact damage: only active strike frames hurt the player
 			if dist <= 2.8 and not player.is_invulnerable:
 				player.hp = max(0.0, player.hp - 18.0)
 	elif state == "ACTIVE":
@@ -71,7 +70,7 @@ func _physics_process(delta: float) -> void:
 
 func take_hit(damage: float, stance_dmg: float, posture_dmg: float) -> void:
 	if state == "STAGGERED":
-		damage *= 2.5 # Visceral Multiplier
+		damage *= 2.5
 		state = "CHASE"
 		posture = 0.0
 	hp -= damage
