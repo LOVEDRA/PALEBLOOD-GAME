@@ -1,0 +1,37 @@
+{
+  "id": "fire_boltzer",
+  "name": "Fire Boltzer",
+  "sockets": 10,
+  "scaling": {
+    "strength": "B",
+    "skill": "C",
+    "arcane": "A",
+    "bloodtinge": "E"
+  },
+  "shortForm": {
+    "name": "Bolt Knuckle Dusters",
+    "modelPath": "res://assets/models/fire_boltzer_short.glb",
+    "speed": 1.35,
+    "staminaCost": 14,
+    "stanceDamage": 18,
+    "postureDamage": 34,
+    "elements": {
+      "physical": 45,
+      "bolt": 35,
+      "fire": 15
+    }
+  },
+  "longForm": {
+    "name": "Blazing Great Axe",
+    "modelPath": "res://assets/models/fire_boltzer_long.glb",
+    "speed": 0.85,
+    "staminaCost": 28,
+    "stanceDamage": 52,
+    "postureDamage": 40,
+    "elements": {
+      "physical": 85,
+      "fire": 55,
+      "bolt": 15
+    }
+  }
+}

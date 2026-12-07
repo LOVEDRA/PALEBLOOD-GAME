@@ -1,0 +1,31 @@
+{
+  "id": "father_gascoigne",
+  "name": "Father Gascoigne",
+  "title": "Hunter of Yharnam",
+  "realm": "Bloodborne",
+  "zone": "Tomb of Oedon",
+  "hp": 600,
+  "posture": 120,
+  "poiseThreshold": 35,
+  "modelPath": "res://assets/models/father_gascoigne.glb",
+  "phases": [
+    {
+      "phase": 1,
+      "hpThreshold": 1.0,
+      "moves": [
+        "short_axe_combo",
+        "blunderbuss_blast",
+        "tricked_spin"
+      ]
+    },
+    {
+      "phase": 2,
+      "hpThreshold": 0.35,
+      "moves": [
+        "beast_claw_flurry",
+        "leaping_smash",
+        "feral_roar"
+      ]
+    }
+  ]
+}

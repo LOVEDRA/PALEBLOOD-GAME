@@ -1,0 +1,98 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/combat/boss_base.gd" id="2_boss"]
+[ext_resource type="Shader" path="res://shaders/bloodborne_psx.gdshader" id="3_shader"]
+
+[sub_resource type="Environment" id="Environment_gothic"]
+background_mode = 1
+background_color = Color(0.04, 0.04, 0.07, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.16, 0.18, 0.28, 1)
+fog_enabled = true
+fog_light_color = Color(0.08, 0.07, 0.12, 1)
+fog_density = 0.025
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_char"]
+radius = 0.45
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_char"]
+radius = 0.45
+height = 1.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_weapon"]
+size = Vector3(0.2, 1.2, 0.2)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_psx"]
+shader = ExtResource("3_shader")
+shader_parameter/target_resolution = Vector2(480, 270)
+shader_parameter/color_levels = 24.0
+shader_parameter/dither_strength = 0.35
+
+[node name="MainArena" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_gothic")
+
+[node name="MoonLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.353, 0.353, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 12, 0)
+light_color = Color(0.65, 0.72, 0.95, 1)
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("BoxMesh_floor")
+
+[node name="Player" type="CharacterBody3D" parent="." groups=["player"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 5)
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+shape = SubResource("CapsuleShape3D_char")
+
+[node name="PlaceholderMesh" type="MeshInstance3D" parent="Player"]
+mesh = SubResource("CapsuleMesh_char")
+
+[node name="WeaponPivot" type="Node3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.2, -0.6)
+
+[node name="WeaponMesh" type="MeshInstance3D" parent="Player/WeaponPivot"]
+mesh = SubResource("BoxMesh_weapon")
+
+[node name="Camera3D" type="Camera3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 0.642, 0.766, 0, -0.766, 0.642, 0, 10, 9)
+fov = 50.0
+
+[node name="BossGascoigne" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -5)
+script = ExtResource("2_boss")
+boss_id = "father_gascoigne"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BossGascoigne"]
+shape = SubResource("CapsuleShape3D_char")
+
+[node name="PlaceholderMesh" type="MeshInstance3D" parent="BossGascoigne"]
+mesh = SubResource("CapsuleMesh_char")
+
+[node name="PixelShaderLayer" type="CanvasLayer" parent="."]
+
+[node name="ColorRect" type="ColorRect" parent="PixelShaderLayer"]
+material = SubResource("ShaderMaterial_psx")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
