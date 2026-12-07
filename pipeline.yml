@@ -1,0 +1,69 @@
+name: Paleblood 100% Cloud Factory & Build
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  asset-factory:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Gradio Client
+        run: pip install gradio_client
+
+      - name: Convert New Concept Images to 3D (.glb)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python tools/cloud_convert.py
+
+      - name: Run Headless Blender Cleanup (Only if raw models exist)
+        run: |
+          if ls assets/models/raw/*.glb 1> /dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y blender
+            blender --background --python tools/blender_cleanup.py
+          else
+            echo "No new raw .glb models to clean. Skipping Blender."
+          fi
+
+      - name: Commit Generated .glb Models Back to Repo
+        run: |
+          git config user.name "Paleblood Factory Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add assets/models/
+          git diff --staged --quiet || (git commit -m "Auto-generated 3D models from concepts" && git push)
+
+  build-windows-exe:
+    needs: asset-factory
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.7.2
+    steps:
+      - name: Checkout Updated Repo
+        uses: actions/checkout@v4
+
+      - name: Validate Boss & Weapon JSON Registries
+        run: python3 tools/validate_data.py
+
+      - name: Export Godot 4.7.2 Windows .exe
+        run: |
+          mkdir -p build/win64
+          godot --headless --import || true
+          godot --headless --export-release "Windows Desktop" build/win64/Paleblood.exe
+
+      - name: Upload Playable Windows Build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Paleblood-Win64
+          path: build/win64/
