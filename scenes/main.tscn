@@ -1,23 +1,24 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
-[ext_resource type="Script" path="res://scripts/combat/player.gd" id="1_player"]
-[ext_resource type="Script" path="res://scripts/combat/boss_base.gd" id="2_boss"]
-[ext_resource type="Shader" path="res://shaders/bloodborne_psx.gdshader" id="3_shader"]
+[ext_resource type="Script" path="res://scripts/world/boss_arena.gd" id="1_arena"]
+[ext_resource type="Script" path="res://scripts/combat/player.gd" id="2_player"]
+[ext_resource type="Script" path="res://scripts/combat/boss_base.gd" id="3_boss"]
+[ext_resource type="Shader" path="res://shaders/bloodborne_psx.gdshader" id="4_shader"]
 
 [sub_resource type="Environment" id="Environment_gothic"]
 background_mode = 1
-background_color = Color(0.04, 0.04, 0.07, 1)
+background_color = Color(0.03, 0.03, 0.06, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.16, 0.18, 0.28, 1)
+ambient_light_color = Color(0.15, 0.17, 0.28, 1)
 fog_enabled = true
-fog_light_color = Color(0.08, 0.07, 0.12, 1)
-fog_density = 0.025
+fog_light_color = Color(0.06, 0.06, 0.11, 1)
+fog_density = 0.028
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
-size = Vector3(40, 1, 40)
+size = Vector3(36, 1, 36)
 
 [sub_resource type="BoxMesh" id="BoxMesh_floor"]
-size = Vector3(40, 1, 40)
+size = Vector3(36, 1, 36)
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_char"]
 radius = 0.45
@@ -31,20 +32,48 @@ height = 1.8
 size = Vector3(0.2, 1.2, 0.2)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_psx"]
-shader = ExtResource("3_shader")
+shader = ExtResource("4_shader")
 shader_parameter/target_resolution = Vector2(480, 270)
 shader_parameter/color_levels = 24.0
 shader_parameter/dither_strength = 0.35
 
 [node name="MainArena" type="Node3D"]
+script = ExtResource("1_arena")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_gothic")
 
 [node name="MoonLight" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.866, -0.353, 0.353, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 12, 0)
-light_color = Color(0.65, 0.72, 0.95, 1)
+transform = Transform3D(0.866, -0.353, 0.353, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 14, 0)
+light_color = Color(0.58, 0.68, 0.96, 1)
+light_energy = 1.35
 shadow_enabled = true
+
+[node name="Lantern1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 4.3, -8.5)
+light_color = Color(1.0, 0.62, 0.24, 1)
+light_energy = 3.2
+omni_range = 14.0
+
+[node name="Lantern2" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 4.3, -8.5)
+light_color = Color(1.0, 0.62, 0.24, 1)
+light_energy = 3.2
+omni_range = 14.0
+
+[node name="Lantern3" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 4.3, 8.5)
+light_color = Color(1.0, 0.62, 0.24, 1)
+light_energy = 3.2
+omni_range = 14.0
+
+[node name="Lantern4" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 4.3, 8.5)
+light_color = Color(1.0, 0.62, 0.24, 1)
+light_energy = 3.2
+omni_range = 14.0
+
+[node name="ArenaModelHolder" type="Node3D" parent="."]
 
 [node name="Floor" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
@@ -56,8 +85,8 @@ shape = SubResource("BoxShape3D_floor")
 mesh = SubResource("BoxMesh_floor")
 
 [node name="Player" type="CharacterBody3D" parent="." groups=["player"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 5)
-script = ExtResource("1_player")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 7.5)
+script = ExtResource("2_player")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
 shape = SubResource("CapsuleShape3D_char")
@@ -66,18 +95,18 @@ shape = SubResource("CapsuleShape3D_char")
 mesh = SubResource("CapsuleMesh_char")
 
 [node name="WeaponPivot" type="Node3D" parent="Player"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.2, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0.15, -0.45)
 
 [node name="WeaponMesh" type="MeshInstance3D" parent="Player/WeaponPivot"]
 mesh = SubResource("BoxMesh_weapon")
 
 [node name="Camera3D" type="Camera3D" parent="Player"]
-transform = Transform3D(1, 0, 0, 0, 0.642, 0.766, 0, -0.766, 0.642, 0, 10, 9)
+transform = Transform3D(1, 0, 0, 0, 0.68, 0.73, 0, -0.73, 0.68, 0, 8.5, 8.2)
 fov = 50.0
 
 [node name="BossGascoigne" type="CharacterBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -5)
-script = ExtResource("2_boss")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -6.5)
+script = ExtResource("3_boss")
 boss_id = "father_gascoigne"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="BossGascoigne"]
@@ -87,6 +116,7 @@ shape = SubResource("CapsuleShape3D_char")
 mesh = SubResource("CapsuleMesh_char")
 
 [node name="PixelShaderLayer" type="CanvasLayer" parent="."]
+layer = 1
 
 [node name="ColorRect" type="ColorRect" parent="PixelShaderLayer"]
 material = SubResource("ShaderMaterial_psx")
@@ -96,3 +126,98 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="PlayerBars" type="VBoxContainer" parent="HUD"]
+offset_left = 28.0
+offset_top = 24.0
+offset_right = 340.0
+offset_bottom = 110.0
+theme_override_constants/separation = 6
+
+[node name="HPBar" type="ProgressBar" parent="HUD/PlayerBars"]
+custom_minimum_size = Vector2(0, 18)
+modulate = Color(0.85, 0.15, 0.15, 1)
+value = 100.0
+show_percentage = false
+
+[node name="StaminaBar" type="ProgressBar" parent="HUD/PlayerBars"]
+custom_minimum_size = Vector2(0, 14)
+modulate = Color(0.22, 0.72, 0.32, 1)
+value = 100.0
+show_percentage = false
+
+[node name="WeaponFormLabel" type="Label" parent="HUD/PlayerBars"]
+theme_override_colors/font_color = Color(0.88, 0.82, 0.70, 1)
+theme_override_font_sizes/font_size = 15
+text = "FIRE BOLTZER: BOLT KNUCKLE DUSTERS"
+
+[node name="BossBars" type="VBoxContainer" parent="HUD"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -96.0
+offset_right = 360.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 4
+
+[node name="BossNameLabel" type="Label" parent="HUD/BossBars"]
+theme_override_colors/font_color = Color(0.90, 0.85, 0.78, 1)
+theme_override_font_sizes/font_size = 20
+text = "Father Gascoigne"
+
+[node name="BossHPBar" type="ProgressBar" parent="HUD/BossBars"]
+custom_minimum_size = Vector2(0, 20)
+modulate = Color(0.75, 0.12, 0.12, 1)
+max_value = 600.0
+value = 600.0
+show_percentage = false
+
+[node name="BossPostureBar" type="ProgressBar" parent="HUD/BossBars"]
+custom_minimum_size = Vector2(0, 10)
+modulate = Color(0.95, 0.78, 0.22, 1)
+max_value = 120.0
+value = 0.0
+show_percentage = false
+
+[node name="ResultBanner" type="Label" parent="HUD"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -60.0
+offset_right = 360.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 56
+text = "PREY SLAUGHTERED"
+horizontal_alignment = 1
+
+[node name="RetryPrompt" type="Label" parent="HUD"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = 34.0
+offset_right = 260.0
+offset_bottom = 72.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.88, 0.84, 0.76, 1)
+theme_override_font_sizes/font_size = 20
+text = "Press [E / A] to Hunt Again"
+horizontal_alignment = 1
