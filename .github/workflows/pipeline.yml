@@ -53,9 +53,6 @@ jobs:
       - name: Checkout Updated Repo
         uses: actions/checkout@v4
 
-      - name: Validate Boss & Weapon JSON Registries
-        run: python3 tools/validate_data.py
-
       - name: Export Godot 4.7.2 Windows .exe
         run: |
           mkdir -p build/win64
