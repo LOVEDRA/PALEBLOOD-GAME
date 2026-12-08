@@ -1,0 +1,167 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/clinic_room.gd" id="1_clinic"]
+[ext_resource type="Script" path="res://scripts/combat/player.gd" id="2_player"]
+[ext_resource type="Shader" path="res://shaders/bloodborne_psx.gdshader" id="3_shader"]
+
+[sub_resource type="Environment" id="Environment_clinic"]
+background_mode = 1
+background_color = Color(0.02, 0.02, 0.04, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.14, 0.16, 0.26, 1)
+fog_enabled = true
+fog_light_color = Color(0.05, 0.05, 0.09, 1)
+fog_density = 0.035
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(14, 1, 18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_side"]
+size = Vector3(1, 6, 18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_end"]
+size = Vector3(14, 6, 1)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.45
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_player"]
+radius = 0.45
+height = 1.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_weapon"]
+size = Vector3(0.2, 1.2, 0.2)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_psx"]
+shader = ExtResource("3_shader")
+shader_parameter/target_resolution = Vector2(480, 270)
+shader_parameter/color_levels = 24.0
+shader_parameter/dither_strength = 0.35
+
+[node name="ClinicRoom" type="Node3D"]
+script = ExtResource("1_clinic")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_clinic")
+
+[node name="MoonLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.353, 0.353, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 12, 0)
+light_color = Color(0.55, 0.66, 0.95, 1)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Candle1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 2.3, -5.5)
+light_color = Color(1.0, 0.62, 0.25, 1)
+light_energy = 2.2
+omni_range = 8.5
+
+[node name="Candle2" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 2.3, -5.5)
+light_color = Color(1.0, 0.62, 0.25, 1)
+light_energy = 2.2
+omni_range = 8.5
+
+[node name="Candle3" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 2.3, 6.2)
+light_color = Color(1.0, 0.62, 0.25, 1)
+light_energy = 2.2
+omni_range = 8.5
+
+[node name="Candle4" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 2.3, 6.2)
+light_color = Color(1.0, 0.62, 0.25, 1)
+light_energy = 2.2
+omni_range = 8.5
+
+[node name="ClinicModelHolder" type="Node3D" parent="."]
+
+[node name="RoomCollision" type="StaticBody3D" parent="."]
+
+[node name="FloorCol" type="CollisionShape3D" parent="RoomCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="WallL" type="CollisionShape3D" parent="RoomCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 3, 0)
+shape = SubResource("BoxShape3D_wall_side")
+
+[node name="WallR" type="CollisionShape3D" parent="RoomCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 3, 0)
+shape = SubResource("BoxShape3D_wall_side")
+
+[node name="WallB" type="CollisionShape3D" parent="RoomCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -9.2)
+shape = SubResource("BoxShape3D_wall_end")
+
+[node name="WallF" type="CollisionShape3D" parent="RoomCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 9.2)
+shape = SubResource("BoxShape3D_wall_end")
+
+[node name="Player" type="CharacterBody3D" parent="." groups=["player"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.0)
+script = ExtResource("2_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="PlaceholderMesh" type="MeshInstance3D" parent="Player"]
+mesh = SubResource("CapsuleMesh_player")
+
+[node name="WeaponPivot" type="Node3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.2, -0.6)
+
+[node name="WeaponMesh" type="MeshInstance3D" parent="Player/WeaponPivot"]
+mesh = SubResource("BoxMesh_weapon")
+
+[node name="Camera3D" type="Camera3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 0.72, 0.69, 0, -0.69, 0.72, 0, 6.2, 6.2)
+fov = 52.0
+
+[node name="PixelShaderLayer" type="CanvasLayer" parent="."]
+layer = 1
+
+[node name="ColorRect" type="ColorRect" parent="PixelShaderLayer"]
+material = SubResource("ShaderMaterial_psx")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="ZoneBanner" type="Label" parent="HUD"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_top = 36.0
+offset_right = 280.0
+offset_bottom = 78.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.86, 0.82, 0.74, 0.9)
+theme_override_font_sizes/font_size = 28
+text = "1st Floor Sickroom"
+horizontal_alignment = 1
+
+[node name="InteractPrompt" type="Label" parent="HUD"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -90.0
+offset_right = 260.0
+offset_bottom = -46.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.95, 0.88, 0.72, 1)
+theme_override_font_sizes/font_size = 22
+text = "[E / A] Open Clinic Doors — Enter Hunt"
+horizontal_alignment = 1
