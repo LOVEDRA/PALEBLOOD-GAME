@@ -1,0 +1,60 @@
+name: Paleblood 100% GitHub Factory & Build (Zero Tokens)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  asset-factory:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate Boss & Weapon JSON Registries
+        run: python tools/validate_data.py
+
+      - name: Build All PSX 3D Characters, Weapons & Arenas in Blender (Zero Tokens)
+        run: |
+          sudo apt-get update && sudo apt-get install -y blender
+          blender --background --python tools/build_psx_assets.py
+
+      - name: Commit Generated 3D Models Back to Repo
+        run: |
+          git config user.name "Paleblood Factory Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add assets/models/
+          git diff --staged --quiet || (git commit -m "Auto-built PSX 3D characters, weapons & arenas" && git push)
+
+  build-windows-exe:
+    needs: asset-factory
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.7.2
+    steps:
+      - name: Checkout Updated Repo
+        uses: actions/checkout@v4
+
+      - name: Link Godot Export Templates & Export Windows .exe
+        run: |
+          mkdir -p ~/.local/share/godot
+          rm -rf ~/.local/share/godot/export_templates
+          ln -s /root/.local/share/godot/export_templates ~/.local/share/godot/export_templates
+          mkdir -p build/win64
+          godot --headless --import || true
+          godot --headless --export-release "Windows Desktop" build/win64/Paleblood.exe
+
+      - name: Upload Playable Windows Build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Paleblood-Win64
+          path: build/win64/
