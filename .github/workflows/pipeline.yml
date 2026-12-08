@@ -20,6 +20,9 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Validate Boss & Weapon JSON Registries
+        run: python tools/validate_data.py
+
       - name: Install Gradio Client
         run: pip install gradio_client
 
@@ -53,8 +56,11 @@ jobs:
       - name: Checkout Updated Repo
         uses: actions/checkout@v4
 
-      - name: Export Godot 4.7.2 Windows .exe
+      - name: Link Godot Export Templates & Export Windows .exe
         run: |
+          mkdir -p ~/.local/share/godot
+          rm -rf ~/.local/share/godot/export_templates
+          ln -s /root/.local/share/godot/export_templates ~/.local/share/godot/export_templates
           mkdir -p build/win64
           godot --headless --import || true
           godot --headless --export-release "Windows Desktop" build/win64/Paleblood.exe
