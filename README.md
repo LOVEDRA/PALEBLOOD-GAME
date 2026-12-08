@@ -1,4 +1,4 @@
-# Paleblood: Hunt & Chalice (100% Cloud Godot 4.7.2 Starter v2)
+# Paleblood: Hunt & Chalice (100% Cloud Godot 4.7.2 Starter v3)
 
-## Fixed in v2
-- Moved `tools/validate_data.py` into `asset-factory` (where Python 3.12 is installed) so `build-windows-exe` compiles cleanly inside `barichello/godot-ci:4.7.2`.
+## Fixed in v3
+- Automatically symlinks `/root/.local/share/godot/export_templates` into `~/.local/share/godot/export_templates` inside GitHub Actions so Windows `.exe` export succeeds cleanly.
